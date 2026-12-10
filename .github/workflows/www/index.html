@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Ayo Membaca!</title>
+<meta name="claude:search" content="Aplikasi belajar membaca untuk anak dalam bahasa Indonesia. Anak menggabungkan suku kata seperti ma + ma menjadi mama, naik level dari vokal A, I, E, U, O sampai kata panjang seperti pendidikan. Tampilan pink ungu dengan karakter lucu, kuis dengar dan pilih, bintang hadiah.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff0f7;--card:#fff;--ink:#4a2455;--pink:#ff6fae;--purple:#9b6bff;--soft:#ffd6ea;--ok:#2fb86b;--bad:#ff5a6e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#2a1630;--card:#3d2347;--ink:#fde9f5;--soft:#5a2e66}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#2a1630;--card:#3d2347;--ink:#fde9f5;--soft:#5a2e66}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Comic Sans MS","Trebuchet MS",system-ui,sans-serif;text-align:center;min-height:100vh}
+#app{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:30px;margin:6px 0;color:var(--pink)}
+.mascot{font-size:72px;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.lv{background:var(--card);border:3px solid var(--soft);border-radius:22px;padding:12px;font:inherit;color:inherit;cursor:pointer}
+.lv.lock{opacity:.45}
+.lv b{display:block;font-size:15px}.lv span{font-size:34px}
+.btn{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;border:0;border-radius:999px;padding:14px 26px;font:inherit;font-size:20px;font-weight:700;cursor:pointer;margin:8px 4px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.btn.alt{background:var(--card);color:var(--ink);border:3px solid var(--soft)}
+.card{background:var(--card);border-radius:28px;padding:18px;margin:12px 0;border:3px solid var(--soft)}
+.emo{font-size:84px}
+.syl{display:inline-block;min-width:76px;font-size:46px;font-weight:800;background:var(--soft);border-radius:18px;padding:6px 14px;margin:4px;cursor:pointer;color:var(--ink);border:0;font-family:inherit}
+.syl.on{background:var(--pink);color:#fff;transform:scale(1.12)}
+.word{font-size:58px;font-weight:800;color:var(--purple);min-height:70px;word-break:break-all}
+.opt{display:block;width:100%;font:inherit;font-size:30px;font-weight:800;padding:14px;margin:10px 0;border-radius:20px;border:3px solid var(--soft);background:var(--card);color:var(--ink);cursor:pointer}
+.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.opt.no{background:var(--bad);color:#fff;border-color:var(--bad);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.bar{height:12px;background:var(--soft);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink);transition:width .3s}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.small{font-size:14px;opacity:.8}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const L=[
+{n:"Vokal A",m:"🐰",w:[["ma","ma","👩"],["pa","pa","👨"],["ka","ka","🧒"],["na","na","🌸"],["la","la","🎵"],["ta","ta","⭐"]]},
+{n:"Vokal I",m:"🦄",w:[["di","ri","🪞"],["bi","bi","👵"],["ti","ti","🐦"],["ki","ki","🌟"],["mi","mi","🎀"],["si","si","🍃"]]},
+{n:"Vokal E",m:"🐱",w:[["be","be","🦆"],["me","me","🐑"],["le","le","🐟"],["de","de","👶"],["ke","ce","😎"]]},
+{n:"Vokal U",m:"🦋",w:[["su","su","🥛"],["ku","ku","💅"],["bu","ku","📖"],["ba","ju","👗"],["ba","tu","🪨"],["lu","cu","🤣"]]},
+{n:"Vokal O",m:"🐻",w:[["to","ko","🏪"],["so","to","🍲"],["ro","da","🎡"],["bo","la","⚽"],["ko","pi","☕"],["ko","ta","🏙️"]]},
+{n:"Campur A I U E O",m:"🧚",w:[["sa","pi","🐄"],["ku","da","🐴"],["bu","nga","🌸"],["me","ja","🪑"],["se","pa","tu","👟"],["bo","ne","ka","🎎"],["pe","la","ngi","🌈"]]},
+{n:"Kata Panjang",m:"👸",w:[["se","ko","lah","🏫"],["be","la","jar","📚"],["ber","main","🎠"],["meng","gam","bar","🎨"],["pen","di","dik","an","🎓"],["per","pus","ta","ka","an","📖"]]}
+];
+let P={unlocked:0,stars:[]};
+try{const s=localStorage.getItem("baca");if(s)P=JSON.parse(s)}catch(e){}
+const save=()=>{try{localStorage.setItem("baca",JSON.stringify(P))}catch(e){}};
+const $=document.getElementById("app");
+const sy=w=>w.slice(0,-1),em=w=>w[w.length-1],wd=w=>sy(w).join("");
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="id-ID";u.rate=.7;u.pitch=1.3;speechSynthesis.speak(u)}catch(e){}}
+function home(){
+$.innerHTML=`<div class="mascot">🎀</div><h1>Ayo Membaca!</h1><div class="small">Pilih levelmu, putri pintar ✨</div><div class="grid">`+
+L.map((l,i)=>`<button class="lv ${i>P.unlocked?"lock":""}" onclick="${i>P.unlocked?"":`learn(${i})`}"><span>${i>P.unlocked?"🔒":l.m}</span><b>Level ${i+1}</b><div class="small">${l.n}</div><div>${"⭐".repeat(P.stars[i]||0)}</div></button>`).join("")+`</div>`}
+let lv,ix,sel;
+function learn(i){lv=i;ix=0;card()}
+function card(){
+const w=L[lv].w[ix],S=sy(w);sel=-1;
+$.innerHTML=`<div class="top"><button class="btn alt" onclick="home()">🏠</button><div class="small">Level ${lv+1} · ${ix+1}/${L[lv].w.length}</div></div>
+<div class="bar"><i style="width:${(ix+1)/L[lv].w.length*100}%"></i></div>
+<div class="card"><div class="emo">${em(w)}</div>
+<div id="sy">${S.map((s,k)=>`<button class="syl" id="s${k}" onclick="tap(${k})">${s}</button>`).join('<span style="font-size:34px">+</span>')}</div>
+<div class="word" id="wd"></div>
+<button class="btn" onclick="join()">✨ Gabungkan!</button></div>
+<div class="small">Ketuk suku kata untuk mendengar, lalu gabungkan.</div>
+<button class="btn alt" onclick="next()">Lanjut ➜</button>`;
+setTimeout(()=>say(S[0]),300)}
+function tap(k){const w=L[lv].w[ix];document.querySelectorAll(".syl").forEach(e=>e.classList.remove("on"));document.getElementById("s"+k).classList.add("on");say(sy(w)[k])}
+function join(){const w=L[lv].w[ix],S=sy(w);let k=0;document.getElementById("wd").textContent="";
+const run=()=>{if(k<S.length){document.querySelectorAll(".syl").forEach(e=>e.classList.remove("on"));document.getElementById("s"+k).classList.add("on");say(S[k]);k++;setTimeout(run,750)}else{document.getElementById("wd").textContent=wd(w);say(wd(w))}};run()}
+function next(){ix++;if(ix>=L[lv].w.length)startQ();else card()}
+let Q,qi,sc;
+function startQ(){Q=[...L[lv].w].sort(()=>Math.random()-.5).slice(0,5);qi=0;sc=0;quiz()}
+function quiz(){
+if(qi>=Q.length)return done();
+const a=Q[qi],c=wd(a);
+let o=[c];const pool=L.flatMap(l=>l.w).map(wd).filter(x=>x!==c);
+while(o.length<3){const r=pool[Math.floor(Math.random()*pool.length)];if(!o.includes(r))o.push(r)}
+o.sort(()=>Math.random()-.5);
+$.innerHTML=`<div class="top"><button class="btn alt" onclick="home()">🏠</button><div class="small">Kuis ${qi+1}/${Q.length}</div></div>
+<div class="card"><div class="emo">${L[lv].m}</div><div>Dengarkan, lalu pilih kata yang benar!</div>
+<button class="btn" onclick="say('${c}')">🔊 Dengar</button></div>
+${o.map(x=>`<button class="opt" onclick="pick(this,'${x}','${c}')">${x}</button>`).join("")}`;
+setTimeout(()=>say(c),400)}
+function pick(b,x,c){
+if(b.classList.contains("no"))return;
+if(x===c){b.classList.add("ok");sc++;say("Hebat!");setTimeout(()=>{qi++;quiz()},900)}
+else{b.classList.add("no");say("Coba lagi")}}
+function done(){
+const st=sc>=5?3:sc>=4?2:sc>=3?1:0;
+if(st>(P.stars[lv]||0))P.stars[lv]=st;
+if(st>=1&&lv===P.unlocked&&lv<L.length-1)P.unlocked=lv+1;
+save();
+$.innerHTML=`<div class="mascot">${st?"🎉":"🌷"}</div><h1>${st?"Hebat sekali!":"Ayo coba lagi!"}</h1>
+<div class="card"><div style="font-size:50px">${"⭐".repeat(st)||"💪"}</div><div>Benar ${sc} dari ${Q.length}</div>
+<div class="small">${st&&lv<L.length-1&&lv+1===P.unlocked?"Level berikutnya terbuka! 🔓":"Dapatkan minimal 3 benar untuk lanjut."}</div></div>
+<button class="btn" onclick="learn(${lv})">🔁 Ulangi</button>
+${st&&lv<L.length-1?`<button class="btn" onclick="learn(${lv+1})">Level ${lv+2} ➜</button>`:""}
+<button class="btn alt" onclick="home()">🏠 Menu</button>`;
+say(st?"Hebat sekali!":"Ayo coba lagi")}
+home();
+</script>
+</body>
+</html>
